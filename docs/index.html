@@ -4,30 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PCAP to Detection | 404SecurityNotFound</title>
+<meta name="description" content="Detection content built from public packet captures. Every rule is run against the capture it came from, and the measured result is recorded next to it.">
 <style>
-  :root { color-scheme: light dark; --fg:#1b1f24; --muted:#59636e; --bg:#fbfbfa; --line:#d8dde3; --accent:#b4235a; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#e6e8eb; --muted:#9aa4af; --bg:#14171a; --line:#2c3238; --accent:#f06a9b; } }
+  :root { color-scheme: light dark; --fg:#1b1f24; --muted:#59636e; --bg:#fbfbfa; --line:#d8dde3; --accent:#b4235a; --chip:#eef0f2; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6e8eb; --muted:#9aa4af; --bg:#14171a; --line:#2c3238; --accent:#f06a9b; --chip:#22272c; } }
   body { margin:0; font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); }
   main { max-width:760px; margin:0 auto; padding:56px 24px; }
   h1 { font-size:2rem; margin:0 0 8px; letter-spacing:-0.01em; }
-  .lede { color:var(--muted); margin:0 0 32px; }
-  h2 { font-size:1.1rem; margin:40px 0 12px; }
+  .lede { font-size:1.1rem; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 32px; }
+  h2 { font-size:1.1rem; margin:44px 0 12px; }
   table { width:100%; border-collapse:collapse; font-size:0.95rem; }
   th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { color:var(--muted); font-weight:600; font-size:0.85rem; }
   a { color:var(--accent); }
+  code { font:0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--chip); padding:1px 5px; border-radius:4px; }
   .note { border-left:3px solid var(--accent); padding:4px 0 4px 14px; color:var(--muted); }
-  footer { margin-top:48px; font-size:0.85rem; color:var(--muted); }
+  .status { display:inline-block; font-size:0.8rem; color:var(--muted); background:var(--chip); padding:1px 8px; border-radius:999px; }
+  ul { padding-left:20px; }
+  li { margin:4px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; }
+  .grid div { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .grid strong { display:block; margin-bottom:4px; }
+  .grid p { margin:0; color:var(--muted); font-size:0.92rem; }
+  footer { margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:0.85rem; color:var(--muted); }
 </style>
 </head>
 <body>
 <main>
   <h1>PCAP to Detection</h1>
-  <p class="lede">One packet capture at a time, turned into detections that have been run against that capture. A series by 404SecurityNotFound.</p>
-
-  <h2>Credit</h2>
-  <p class="note">Every case starts from the work of <strong>Brad Duncan</strong>, who publishes free traffic analysis exercises, captures and notes at
-  <a href="https://www.malware-traffic-analysis.net/">malware-traffic-analysis.net</a>. The captures and exercise notes are his. This site only adds analysis and detection content on top.</p>
+  <p class="lede">Detection content built from public packet captures, one case at a time.</p>
+  <p class="sub">Every rule is run against the capture it came from, and the measured result is recorded next to it. A series by 404SecurityNotFound.</p>
 
   <h2>Cases</h2>
   <table>
@@ -35,19 +42,56 @@
     <tbody>
       <tr>
         <td>2026-11-16</td>
-        <td>Unidentified ClickFix pushes NetSupport RAT</td>
+        <td>Unidentified ClickFix pushes NetSupport RAT<br>
+            <span class="status">Walkthrough, Suricata, YARA and Sigma to follow</span></td>
         <td>11</td>
-        <td>Walkthrough to follow &middot;
-            <a href="https://github.com/404SecNotFound/PCAP-2-Detection/tree/main/cases/2026-11-16-clickfix-netsupport">Rules</a> &middot;
+        <td><a href="https://github.com/404SecNotFound/PCAP-2-Detection/tree/main/cases/2026-11-16-clickfix-netsupport">Case files</a><br>
             <a href="https://www.malware-traffic-analysis.net/2026/11/16/index.html">Original exercise</a></td>
       </tr>
     </tbody>
   </table>
 
+  <h2>Who this is for</h2>
+  <div class="grid">
+    <div><strong>Detection engineers</strong><p>Rules with a known, measured result against real traffic.</p></div>
+    <div><strong>SOC analysts and hunters</strong><p>How one intrusion looks at each stage, and what to search for.</p></div>
+    <div><strong>Exercise solvers</strong><p>A worked answer to check against the malware-traffic-analysis.net exercises.</p></div>
+  </div>
+
+  <h2>What each case gives you</h2>
+  <ul>
+    <li>A timeline and stage-by-stage breakdown, with an evidence label on every claim</li>
+    <li>Indicators as CSV, a STIX 2.1 bundle and a hash list</li>
+    <li>An ATT&amp;CK Navigator layer scored by detection coverage</li>
+    <li>Suricata, YARA, Sigma and KQL rules, plus a vendor-neutral SIEM spec</li>
+    <li>Expected alert counts and an offline test runner</li>
+  </ul>
+
+  <h2>How claims are labelled</h2>
+  <table>
+    <tbody>
+      <tr><td><code>[PCAP]</code></td><td>Seen directly in the packet capture</td></tr>
+      <tr><td><code>[Decoded]</code></td><td>Recovered by static decoding of content carried in the capture</td></tr>
+      <tr><td><code>[Notes]</code></td><td>Stated in the exercise author's notes</td></tr>
+      <tr><td><code>[Inference]</code></td><td>Reasoning from the evidence, not directly observed</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Credit</h2>
+  <p class="note">Every case starts from the work of <strong>Brad Duncan</strong>, who publishes free traffic analysis exercises, captures and notes at
+  <a href="https://www.malware-traffic-analysis.net/">malware-traffic-analysis.net</a>. The captures and exercise notes are his. This site only adds analysis and detection content on top. If you find it useful, read the original exercises and support his site.</p>
+
+  <h2>Safe handling</h2>
+  <ul>
+    <li>Captures are never hosted here. Download them from the original exercise page.</li>
+    <li>Analyse captures and anything extracted from them in an isolated virtual machine.</li>
+    <li>Decoded output from the repository tools is malicious source code. Read it, never run it.</li>
+  </ul>
+
   <footer>
     <p>Personal research by DJR (404SecurityNotFound). Views and rules are my own and do not represent my employer.</p>
-    <p>Captures are never redistributed here. Download them from the original source and analyse them in an isolated VM.
-    Source on <a href="https://github.com/404SecNotFound/PCAP-2-Detection">GitHub</a>.</p>
+    <p>Source, issues and contributions on <a href="https://github.com/404SecNotFound/PCAP-2-Detection">GitHub</a>.
+    Detections under DRL 1.1, everything else under CC BY 4.0.</p>
   </footer>
 </main>
 </body>
